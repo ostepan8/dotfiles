@@ -33,4 +33,8 @@ fi
 
 if ! running; then
     sketchybar --set "$NAME" icon="$MIC_OFF" icon.color=0xff6e738d label="off"
+elif [ "$SENDER" != "routine" ] || ! sketchybar --query "$NAME" | grep -q '"value": "[^(]'; then
+    # Running, but the item is blank: a bar reload wiped what lalia pushed, and
+    # lalia only pushes on a change. Show the idle look until it next speaks.
+    sketchybar --set "$NAME" icon="$MIC" icon.color=0xffcad3f5 label="lalia"
 fi
