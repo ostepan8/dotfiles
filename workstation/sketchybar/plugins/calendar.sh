@@ -50,5 +50,5 @@ fi
 if [ -n "$COUNT" ]; then LABEL="$TITLE · $COUNT"; else LABEL="$TITLE · $TIME"; fi
 
 sketchybar --set "$NAME" \
-    icon="CAL" icon.font="SF Pro:Bold:11.0" icon.color=0xff689d6a \
+    icon="󰃭" icon.font="JetBrainsMono Nerd Font:Regular:15.0" icon.color=0xff689d6a \
     label="$LABEL" label.color="$COLOR" drawing=on

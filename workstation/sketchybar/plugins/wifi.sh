@@ -11,12 +11,12 @@ SSID=$(networksetup -getairportnetwork "$IFACE" 2>/dev/null | sed -n 's/^Current
 
 if [ -n "$SSID" ]; then
     [ "${#SSID}" -gt 12 ] && SSID="${SSID:0:11}…"
-    sketchybar --set "$NAME" icon="WIFI" icon.font="SF Pro:Bold:11.0" \
+    sketchybar --set "$NAME" icon="󰖩" icon.font="JetBrainsMono Nerd Font:Regular:15.0" \
         icon.color=0xff689d6a label="$SSID"
 elif ipconfig getifaddr "$IFACE" >/dev/null 2>&1; then
-    sketchybar --set "$NAME" icon="WIFI" icon.font="SF Pro:Bold:11.0" \
+    sketchybar --set "$NAME" icon="󰖩" icon.font="JetBrainsMono Nerd Font:Regular:15.0" \
         icon.color=0xff689d6a label="on"
 else
-    sketchybar --set "$NAME" icon="WIFI" icon.font="SF Pro:Bold:11.0" \
+    sketchybar --set "$NAME" icon="󰖪" icon.font="JetBrainsMono Nerd Font:Regular:15.0" \
         icon.color=0xff928374 label="off"
 fi

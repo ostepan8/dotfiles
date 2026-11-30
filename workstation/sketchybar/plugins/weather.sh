@@ -25,8 +25,8 @@ if [ -n "$NUM" ]; then
 fi
 
 sketchybar --set "$NAME" \
-    icon="WX" \
-    icon.font="SF Pro:Bold:11.0" \
+    icon="󰖕" \
+    icon.font="JetBrainsMono Nerd Font:Regular:15.0" \
     icon.color=0xffb16286 \
     label="$TEMP" \
     label.color="$COLOR" \

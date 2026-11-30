@@ -32,7 +32,7 @@ if ! command -v nephos >/dev/null 2>&1 || ! run_bounded 4 "$TMP" nephos jobs --j
     # Control plane unreachable is a normal state (laptop off the tailnet), not
     # an error worth shouting about -- go grey rather than red.
     sketchybar --set "$NAME" \
-        icon="FLEET" icon.color=0xff928374 icon.font="SF Pro:Bold:11.0" \
+        icon="󰒋" icon.color=0xff928374 icon.font="JetBrainsMono Nerd Font:Regular:15.0" \
         label="--"
     exit 0
 fi
@@ -97,5 +97,5 @@ else                            COLOR=0xff928374; LABEL="idle"
 fi
 
 sketchybar --set "$NAME" \
-    icon="FLEET" icon.color="$COLOR" icon.font="SF Pro:Bold:11.0" \
+    icon="󰒋" icon.color="$COLOR" icon.font="JetBrainsMono Nerd Font:Regular:15.0" \
     label="$LABEL"

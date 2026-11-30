@@ -13,4 +13,4 @@ if [ "$PCT" -gt 85 ]; then COLOR=0xffcc241d
 elif [ "$PCT" -gt 65 ]; then COLOR=0xffd79921
 else COLOR=0xff689d6a
 fi
-sketchybar --set "$NAME" icon="RAM" icon.color="$COLOR" icon.font="SF Pro:Bold:11.0" label="${PCT}%"
+sketchybar --set "$NAME" icon="󰍛" icon.color="$COLOR" icon.font="JetBrainsMono Nerd Font:Regular:15.0" label="${PCT}%"

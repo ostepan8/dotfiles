@@ -46,5 +46,5 @@ else                           COLOR=0xffd65d0e
 fi
 
 sketchybar --set "$NAME" \
-    icon="GIT" icon.color="$COLOR" icon.font="SF Pro:Bold:11.0" \
+    icon="󰜘" icon.color="$COLOR" icon.font="JetBrainsMono Nerd Font:Regular:15.0" \
     label="$total"

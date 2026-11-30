@@ -4,4 +4,4 @@ if [ "$CPU" -gt 70 ]; then COLOR=0xffcc241d
 elif [ "$CPU" -gt 40 ]; then COLOR=0xffd79921
 else COLOR=0xff689d6a
 fi
-sketchybar --set "$NAME" icon="CPU" icon.color="$COLOR" icon.font="SF Pro:Bold:11.0" label="${CPU}%"
+sketchybar --set "$NAME" icon="󰻠" icon.color="$COLOR" icon.font="JetBrainsMono Nerd Font:Regular:15.0" label="${CPU}%"

@@ -50,5 +50,5 @@ else                     COLOR=0xff928374; LABEL="OFF"
 fi
 
 sketchybar --set "$NAME" \
-    icon="AWAKE" icon.font="SF Pro:Bold:11.0" icon.color="$COLOR" \
+    icon="󰅶" icon.font="JetBrainsMono Nerd Font:Regular:15.0" icon.color="$COLOR" \
     label="$LABEL" label.color="$COLOR"

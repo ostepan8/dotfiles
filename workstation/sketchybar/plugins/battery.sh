@@ -21,5 +21,5 @@ fi
 printf '%s' "$INFO" | grep -q "AC Power" && SUFFIX="+" || SUFFIX=""
 
 sketchybar --set "$NAME" \
-    icon="BAT" icon.font="SF Pro:Bold:11.0" icon.color="$COLOR" \
+    icon="󰁹" icon.font="JetBrainsMono Nerd Font:Regular:15.0" icon.color="$COLOR" \
     label="${PCT}%${SUFFIX}"
