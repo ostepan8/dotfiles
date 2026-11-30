@@ -90,6 +90,7 @@ brew "antidote"
 
 # ---- window mgr / hotkeys / bar ----
 brew "sketchybar"
+brew "switchaudio-osx"               # set the Mac sound output from scripts/agents
 brew "skhd"
 brew "duti"                          # set default file handlers
 brew "dockutil"                      # manage Dock items from CLI
