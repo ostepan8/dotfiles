@@ -316,6 +316,20 @@ fi
 
 # Dropped on the MacBook (caffeine does not fit in ~1728pt).
 if [ "$MINIMAL" = 0 ]; then
+    # lalia voice typing (~/projects/lalia). lalia pushes its live state here;
+    # the plugin shows "off" when it is not running. Click to start/stop.
+    sketchybar --add item lalia right \
+        --set lalia \
+            update_freq=30 \
+            background.color=$BG_ITEM \
+            click_script="$PLUGIN_DIR/lalia.sh toggle" \
+            script="$PLUGIN_DIR/lalia.sh"
+
+    sketchybar --add item sep.lalia right \
+        --set sep.lalia background.drawing=off icon.drawing=off label.drawing=off width=8
+fi
+
+if [ "$MINIMAL" = 0 ]; then
     # Keep-awake toggle (caffeinate). Click to flip.
     sketchybar --add item caffeine right \
         --set caffeine \
