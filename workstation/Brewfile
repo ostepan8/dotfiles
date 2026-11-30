@@ -105,6 +105,7 @@ brew "displayplacer"
 # ---- casks ----
 cask "ghostty"
 cask "aerospace"
+cask "font-jetbrains-mono-nerd-font"  # sketchybar icon.font
 cask "thebrowsercompany-dia"
 # Chrome stays: Finicky still sends clicked links to its pinned profiles.
 cask "google-chrome"

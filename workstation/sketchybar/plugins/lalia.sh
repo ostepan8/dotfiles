@@ -14,8 +14,8 @@ TMUX_BIN=/opt/homebrew/bin/tmux
 UV="$HOME/.local/bin/uv"
 LALIA_DIR="$HOME/projects/lalia"
 LOG="$HOME/.cache/lalia.log"
-MIC_OFF="MIC"  # text, like WIFI/BAT/VOL: the bar has no icon font
-MIC="MIC"
+MIC_OFF=$(printf '\xf3\xb0\x8d\xad')  # nf-md-microphone_off (UTF-8 bytes: bash 3.2 has no \\U)
+MIC=$(printf '\xf3\xb0\x8d\xac')  # nf-md-microphone
 
 running() { "$TMUX_BIN" has-session -t lalia 2>/dev/null; }
 
