@@ -31,7 +31,10 @@ fi
 
 # `focus` resolves against a window, so a cold launch with no windows needs
 # one first. Without it, `front window` fails with -1728.
-/usr/bin/osascript - "$1" "${2:-}" <<'APPLESCRIPT'
+#
+# Prints the front window title, so aerospace can find the same window below.
+focus_profile() {
+/usr/bin/osascript - "$1" "$2" <<'APPLESCRIPT'
 on run argv
     set wanted to item 1 of argv
     set targetURL to item 2 of argv
@@ -53,7 +56,7 @@ on run argv
                             delay 0.3
                             make new tab with properties {URL:targetURL}
                         end if
-                        return
+                        return name
                     end if
                 end ignoring
             end repeat
@@ -63,3 +66,23 @@ on run argv
     error "Dia has no profile named '" & wanted & "'. Profiles: " & (names as text)
 end run
 APPLESCRIPT
+}
+front_title=$(focus_profile "$1" "${2:-}")
+
+# On an empty aerospace workspace, `activate` brings Dia forward but aerospace
+# does not switch to the workspace that holds the window, so the screen stays
+# blank. Focus the window through aerospace to make it switch.
+AEROSPACE=/opt/homebrew/bin/aerospace
+DIA_BUNDLE_ID="company.thebrowser.dia"
+if [ -x "$AEROSPACE" ]; then
+    windows=$("$AEROSPACE" list-windows --monitor all --app-bundle-id "$DIA_BUNDLE_ID" \
+        --format '%{window-id}|%{window-title}' 2>/dev/null || true)
+    window_id=$(printf '%s\n' "$windows" | awk -F'|' -v t="$front_title" '
+        { sub(/[[:space:]]+$/, "", $1); sub(/^[[:space:]]+/, "", $2) }
+        $2 == t { print $1; found = 1; exit }
+        NR == 1 { first = $1 }
+        END { if (!found && first != "") print first }')
+    if [ -n "$window_id" ]; then
+        "$AEROSPACE" focus --window-id "$window_id"
+    fi
+fi
