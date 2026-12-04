@@ -1,6 +1,6 @@
 ---
 name: tv
-description: Put something on Owen's TV and check it worked — "play X", "put on Totoro", "turn on the TV", "open Hulu", "pause", "volume up", "what's on", "what can I watch", "is X on anything I have". Goes through praxis (Owen's home-device service): wakes a TV that is off, finds which of Owen's services streams a title, and looks at the 75" through the Studio camera to confirm each step. Works from a terminal, atlas's agent, workq, or any tailnet machine. Use for any TV request, even casual ones.
+description: Put something on Owen's TV and check it worked — "play X", "put on Totoro", "put on <old game / highlights / video>", "turn on the TV", "open Hulu", "pause", "volume up", "what's on", "what can I watch", "is X on anything I have". Goes through praxis (Owen's home-device service): wakes a TV that is off, finds which of Owen's services streams a title, and looks at the 75" through the Studio camera to confirm each step. Works from a terminal, atlas's agent, workq, or any tailnet machine. Use for any TV request, even casual ones.
 ---
 
 # tv
@@ -20,6 +20,9 @@ $TV key Left Up Select        # keys in order (--gap secs between, default 0.35)
 $TV type "ponyo"              # into a focused search box
 $TV apps              # installed apps with ids
 $TV snap              # camera frame of the 75", flattened to fill the image → Read it
+$TV yt "rockets warriors game 7 2018"   # YouTube search: duration, title, channel, id
+$TV yt "<query>" --play 3               # ... and play hit 3 straight into the YouTube app
+$TV yt <url-or-video-id>                # play that exact video
 ```
 
 Default TV is the 75" in the living room (the one the camera sees). The other is
@@ -42,6 +45,25 @@ Deep links skip the menus when you know the app's own id for the title:
 `$TV launch hulu --content-id <id> --media-type series` jumped straight into Rick and
 Morty. TMDB does not give these ids. Roku's own search (`/search/browse`) returned
 nothing on this TV for every query, so don't use it.
+
+## YouTube: straight to the video, no menus
+
+**Use this for anything YouTube has:** old games, highlights, clips, music videos,
+trailers, interviews, a creator's video. It also covers a classic game no service streams.
+Never type into the YouTube app's search box.
+
+1. `$TV yt "<specific query>"` searches from this machine with yt-dlp and lists 10 hits.
+2. Pick from the durations and channels:
+   - A full game runs 1.5 to 3 hours. Highlights run 5 to 15 minutes. Prefer official
+     channels (NBA, ESPN, the team, the artist).
+   - Skip fakes: "NBA 2K" sims, "EN VIVO" restreams, betting-show talk.
+   - If the length Owen wants isn't there, play the closest match and say so in one line.
+     Don't keep searching.
+3. `$TV yt "<same query>" --play N` launches YouTube on that exact video.
+4. Snap after ~10s. A pre-roll ad often plays first (a white or branded screen). Snap again
+   until the real video shows, then confirm in one line.
+
+Proven 2026-12-04: "game 7 harden vs warriors" played 2018 WCF G7 highlights in ~10s.
 
 ## App notes (learned live)
 

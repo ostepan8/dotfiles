@@ -12,6 +12,9 @@
     tv.py where TITLE                 which services stream it, marked have / dont_have / unknown
     tv.py have SERVICE yes|no         record Owen's answer about a service
     tv.py snap [--room] [out.jpg]     camera frame of the TV the camera sees
+    tv.py youtube [--tv T] QUERY      search YouTube (needs yt-dlp here), list hits
+                  [--play [N]]        ... and play hit N (default 1) on the TV
+    tv.py youtube URL|VIDEO_ID        play that video on the TV
 
 praxis is the one service that talks to the TVs; it holds the network and
 camera permissions, wakes TVs, and retries. This script only calls its
@@ -31,6 +34,8 @@ import argparse
 import json
 import os
 import re
+import shutil
+import subprocess
 import sys
 import tempfile
 import time
@@ -219,6 +224,60 @@ def cmd_snap(a: argparse.Namespace) -> None:
     print(out)
 
 
+YOUTUBE_APP = "837"
+_YT_ID = re.compile(r"(?:v=|youtu\.be/|/shorts/|/live/)([A-Za-z0-9_-]{11})")
+
+
+def youtube_id(arg: str) -> str | None:
+    """A video id from a URL or a bare 11-character id; None for a search query."""
+    m = _YT_ID.search(arg)
+    if m:
+        return m.group(1)
+    # A bare id needs an uppercase letter, "-" or "_", so a one-word query like "highlights2" still searches.
+    return arg if re.fullmatch(r"[A-Za-z0-9_-]{11}", arg) and re.search(r"[A-Z_-]", arg) else None
+
+
+def youtube_search(query: str, n: int) -> list[dict]:
+    exe = shutil.which("yt-dlp")
+    if not exe:
+        die("yt-dlp is not installed on this machine (brew install yt-dlp); or pass a video URL")
+    fmt = "%(id)s\t%(duration_string)s\t%(channel)s\t%(title)s"
+    try:
+        out = subprocess.run([exe, "--no-update", "--flat-playlist", "--print", fmt, f"ytsearch{n}:{query}"],
+                             capture_output=True, text=True, timeout=60, check=False)
+    except subprocess.TimeoutExpired:
+        die("YouTube search timed out")
+    hits = []
+    for line in out.stdout.splitlines():
+        parts = line.split("\t", 3)
+        if len(parts) == 4:
+            hits.append(dict(zip(("id", "duration", "channel", "title"), parts)))
+    if not hits:
+        die(f"no YouTube results for {query!r}" + (f": {out.stderr.strip()[-200:]}" if out.returncode else ""))
+    return hits
+
+
+def youtube_play(tv_name: str | None, video_id: str) -> None:
+    tv = pick(tv_name)
+    r = command(tv, "launch", {"app": YOUTUBE_APP, "content_id": video_id, "media_type": "movie"})
+    print(f"playing https://youtu.be/{video_id} on {label(tv)}" + (" (woke the TV)" if r.get("woke") else ""))
+
+
+def cmd_youtube(a: argparse.Namespace) -> None:
+    query = " ".join(a.query)
+    vid = youtube_id(query)
+    if vid:
+        youtube_play(a.tv, vid)
+        return
+    hits = youtube_search(query, a.n)
+    for i, h in enumerate(hits, 1):
+        print(f"{i:>2}. {h['duration']:>8}  {h['title']}  [{h['channel']}]  {h['id']}")
+    if a.play is not None:
+        if not 1 <= a.play <= len(hits):
+            die(f"--play {a.play}: only {len(hits)} results")
+        youtube_play(a.tv, hits[a.play - 1]["id"])
+
+
 def main() -> None:
     p = argparse.ArgumentParser(prog="tv", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -254,6 +313,12 @@ def main() -> None:
     s.add_argument("--room", action="store_true")
     s.add_argument("out", nargs="?")
     s.set_defaults(fn=cmd_snap)
+    s = sub.add_parser("youtube", aliases=["yt"])
+    s.add_argument("--tv")
+    s.add_argument("--play", type=int, nargs="?", const=1, help="play hit N (default 1)")
+    s.add_argument("-n", type=int, default=10, help="results to list (default 10)")
+    s.add_argument("query", nargs="+", help="search words, a YouTube URL, or a video id")
+    s.set_defaults(fn=cmd_youtube)
     a = p.parse_args()
     a.fn(a)
 
