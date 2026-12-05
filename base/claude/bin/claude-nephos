@@ -1,0 +1,22 @@
+#!/bin/zsh
+# claude-nephos: Claude Code on a nephos inference tier (default `fast`, Qwen4-35B-A3B
+# on the Rust engine as of 2026-12-05). The nephos gateway speaks the Anthropic
+# Messages API, so Claude Code talks to it directly. Works from any machine that has
+# ~/.config/nephos/env (NEPHOS_LLM + NEPHOS_API_KEY).
+# usage: claude-nephos [-t tier] [claude args...]
+tier=fast
+[[ $1 == -t || $1 == --tier ]] && { tier=${2:?--tier needs a tier alias}; shift 2; }
+[[ -r ~/.config/nephos/env ]] || { print -u2 "claude-nephos: no ~/.config/nephos/env"; exit 1; }
+source ~/.config/nephos/env
+[[ -n $NEPHOS_LLM && -n $NEPHOS_API_KEY ]] || { print -u2 "claude-nephos: NEPHOS_LLM or NEPHOS_API_KEY missing"; exit 1; }
+# ~/.claude-local: the same MCP-free config dir claude-local uses, so no Anthropic
+# login or MCP servers leak in. ANTHROPIC_API_KEY is blanked for the same reason.
+exec env CLAUDE_CONFIG_DIR="$HOME/.claude-local" \
+  ANTHROPIC_BASE_URL="${NEPHOS_LLM%/v1}" \
+  ANTHROPIC_AUTH_TOKEN="$NEPHOS_API_KEY" \
+  ANTHROPIC_API_KEY="" \
+  ANTHROPIC_MODEL="$tier" ANTHROPIC_SMALL_FAST_MODEL="$tier" \
+  ANTHROPIC_DEFAULT_OPUS_MODEL="$tier" ANTHROPIC_DEFAULT_SONNET_MODEL="$tier" \
+  ANTHROPIC_DEFAULT_HAIKU_MODEL="$tier" \
+  CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1 \
+  claude "$@"
