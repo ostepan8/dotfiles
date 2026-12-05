@@ -58,12 +58,20 @@ paging Owen**: he wants to be woken only after self-repair has failed.
    `PROGRESS.md`. If it is still working, do nothing.
 2. If it is stuck (idle prompt, `/goal` no longer active, a blocking dialog, an error loop, a
    rate limit that has since cleared, or no new checkpoint since the last check), unstick
-   it: answer or dismiss the prompt, or `tmux send-keys -t $RUN "Continue toward the goal in
-   $DIR/GOAL.md. Last checkpoint: <x>. <hint>" Enter`. If the session is dead, restart it
+   it: answer or dismiss the prompt, or `tell $RUN "Continue toward the goal in
+   $DIR/GOAL.md. Last checkpoint: <x>. <hint>"`. If the session is dead, restart it
    with a `/goal` that points at GOAL.md. Log the intervention in `PROGRESS.md`.
 3. Re-read the pane about 3 minutes later. Only if it still isn't moving, send
    `notify "<run> stuck: <what's wrong + what you tried>" 4`.
 4. Delete the check once `REPORT.md` exists.
+
+**Send every message to a run with `~/.agents/skills/overnight/scripts/tell $RUN "<msg>"`,
+never raw `tmux send-keys "<msg>" Enter`.** The raw form fails silently: Claude Code reads
+the burst as a paste and swallows the Enter, so the text sits unsent in the input box (on
+2026-12-04 a supervisor nudge sat there for hours while Owen's later instructions waited
+behind it). An open dialog also takes the Enter as its answer. `tell` refuses when a dialog
+is open (exit 3), retries Enter, and exits 0 only once the message shows as sent or queued.
+If it exits non-zero, read the pane; never report a message as delivered without exit 0.
 
 `/goal` rejects a condition longer than 4000 characters, so keep the long spec in GOAL.md
 and send `/goal` a short condition that points at that file. A new folder also shows a

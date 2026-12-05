@@ -1,0 +1,23 @@
+#!/bin/zsh
+# Send a message to a Claude Code session in tmux and prove it was submitted.
+# Plain `tmux send-keys "<text>" Enter` fails in two ways, both seen live:
+#  - the TUI reads the burst as a paste, swallows the Enter, and the text sits unsent;
+#  - an open dialog (trust folder, imports, permission) takes the Enter as its answer.
+# usage: tell <tmux-session> "<message>"   (exit 0 = submitted or queued)
+RUN=${1:?usage: tell <session> <message>}; MSG=${${2:?usage: tell <session> <message>}//$'\n'/ }
+tmux has-session -t $RUN 2>/dev/null || { echo "tell: no tmux session $RUN" >&2; exit 2; }
+key="❯ ${MSG[1,30]}"
+pane() { tmux capture-pane -pt $RUN -S -3000; }
+# Lines above the input box (the last line starting with ❯) that show our message as sent or queued.
+sent() { pane | awk '/^❯/{n=NR} {l[NR]=$0} END{for(i=1;i<n;i++) print l[i]}' | grep -cF -- "$key"; }
+inbox() { pane | awk '/^❯/{b=""} {b=b"\n"$0} END{print b}' | grep -qF -- "${MSG[1,30]}"; }
+if pane | tail -15 | grep -qE "Enter to confirm|Esc to cancel|Do you want to proceed"; then
+  echo "tell: $RUN has a dialog open; answer it first (tmux capture-pane -pt $RUN)" >&2; exit 3
+fi
+before=$(sent)
+tmux send-keys -t $RUN -l -- "$MSG"
+for try in 1 2 3 4; do
+  sleep 1; tmux send-keys -t $RUN Enter; sleep 2
+  (( $(sent) > before )) && ! inbox && { echo "tell: delivered to $RUN (try $try)"; exit 0; }
+done
+echo "tell: not delivered to $RUN after 4 Enters; read the pane" >&2; exit 1
