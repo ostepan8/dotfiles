@@ -6,7 +6,7 @@
 # usage: tell <tmux-session> "<message>"   (exit 0 = submitted or queued)
 RUN=${1:?usage: tell <session> <message>}; MSG=${${2:?usage: tell <session> <message>}//$'\n'/ }
 tmux has-session -t $RUN 2>/dev/null || { echo "tell: no tmux session $RUN" >&2; exit 2; }
-key="❯ ${MSG[1,30]}"
+key="${MSG[1,30]}"  # sent text shows with "❯ " normally, but indented with no ❯ for /commands
 pane() { tmux capture-pane -pt $RUN -S -3000; }
 # Lines above the input box (the last line starting with ❯) that show our message as sent or queued.
 sent() { pane | awk '/^❯/{n=NR} {l[NR]=$0} END{for(i=1;i<n;i++) print l[i]}' | grep -cF -- "$key"; }
