@@ -68,9 +68,14 @@ if [ -d "/opt/anaconda3" ]; then
     mamba() { load_conda; mamba "$@"; }
 fi
 
-# ---------- nvm (lazy) ----------
+# ---------- node: fnm, nvm as fallback ----------
+# fnm is the Node manager on the workstations. --use-on-cd switches versions
+# when a directory has .nvmrc / .node-version. The nvm branch only covers a
+# machine that has ~/.nvm and no fnm.
 export NVM_DIR="$HOME/.nvm"
-if [ -s "$NVM_DIR/nvm.sh" ]; then
+if command -v fnm >/dev/null; then
+    eval "$(fnm env --use-on-cd --shell zsh)"
+elif [ -s "$NVM_DIR/nvm.sh" ]; then
     load_nvm() {
         unset -f nvm node npm npx yarn pnpm corepack load_nvm 2>/dev/null
         \. "$NVM_DIR/nvm.sh"

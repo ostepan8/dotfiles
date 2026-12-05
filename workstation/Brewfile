@@ -9,6 +9,9 @@ tap "felixkratz/formulae"            # sketchybar
 tap "nikitabobko/tap"                # aerospace
 tap "koekeishiya/formulae"           # skhd
 tap "jakehilborn/jakehilborn"        # displayplacer
+tap "cameroncooke/axe"               # axe (iOS simulator UI driver)
+tap "stripe/stripe-cli"               # stripe
+tap "jfarcand/tap"                    # mirroir-mcp
 
 # ---- core developer tools ----
 brew "neovim"
@@ -24,14 +27,18 @@ brew "git"
 brew "git-lfs"
 brew "tmux"
 brew "node"
+brew "fnm"                           # Node version manager; zshrc runs `fnm env`
 brew "python"
 brew "uv"
 brew "ripgrep"
 
+# Docker runs in Colima: `colima start`, then the plain docker CLI.
+brew "colima"
+brew "docker"
 # Compose and buildx plugins for the Colima docker CLI. Subconscious gateway
 # tickets need them (`local-dev/dev.sh`). `docker compose` only finds them if
 # ~/.docker/config.json lists /opt/homebrew/lib/docker/cli-plugins under
-# cliPluginsExtraDirs.
+# cliPluginsExtraDirs. manifest.conf seeds that file from workstation/docker/.
 brew "docker-compose"
 brew "docker-buildx"
 
@@ -57,9 +64,30 @@ brew "ruff"
 
 # ---- Roblox / Luau dev ----
 # lune: standalone Luau runtime for running logic/tests outside Studio.
-# rojo/stylua/selene are pinned per-project via rokit (see mac/setup.sh).
+# rojo/stylua/selene are pinned per-project via rokit (see lib/packages/darwin.sh).
 # luau-lsp (language server) isn't in brew — setup.sh fetches the release binary.
 brew "lune"
+
+# ---- daily CLIs agents call directly ----
+brew "cameroncooke/axe/axe"          # drive the iOS simulator UI
+brew "postgresql@16"                 # psql + local server (brew services)
+brew "redis"
+brew "stripe/stripe-cli/stripe"
+brew "cliclick"                      # scripted mouse/keyboard clicks
+brew "beads"                         # bd issue tracker
+brew "dolt"
+brew "cloudflared"                   # Cloudflare Tunnel for public URLs
+brew "cocoapods"
+brew "tectonic"                      # LaTeX -> PDF
+brew "actionlint"                    # GitHub Actions lint
+brew "blueutil"                      # Bluetooth on/off from scripts
+brew "ttyd"                          # share a terminal over HTTP
+brew "jfarcand/tap/mirroir-mcp"      # iPhone Mirroring MCP server
+brew "ffmpeg"
+brew "sox"
+brew "poppler"                       # pdftotext/pdftoppm for nvim pdfview
+brew "age"                           # scripts/vault-backup.sh encryption
+brew "yt-dlp"                        # youtube-transcribe + tv skills
 
 # ---- terminal tools ----
 brew "fzf"
