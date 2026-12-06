@@ -1,0 +1,51 @@
+#!/bin/zsh
+# Tests for local-agent with a fake worker (no model needed). Prints PASS or exits 1.
+set -eu
+here=${0:A:h}
+tmp=$(mktemp -d); trap 'rm -rf $tmp' EXIT
+export LOCAL_AGENT_STATE=$tmp/state LOCAL_AGENT_WT=$tmp/wt
+fail() { print -u2 "FAIL: $*"; exit 1; }
+
+# Fake worker: writes a file, prints Claude Code's print-mode JSON.
+cat > $tmp/fake <<'SH'
+#!/bin/zsh
+[[ $FAKE_MODE == sleep ]] && sleep 30
+[[ $FAKE_MODE == crash ]] && { print -u2 boom; exit 3; }
+print hi > made.txt
+print '{"result":"changed made.txt","is_error":false,"num_turns":2,"usage":{"output_tokens":42}}'
+SH
+chmod +x $tmp/fake
+export LOCAL_AGENT_CMD=$tmp/fake
+
+repo=$tmp/repo; mkdir $repo; git -C $repo init -q; print base > $repo/a.txt
+git -C $repo add -A; git -C $repo -c user.name=t -c user.email=t@t commit -qm init
+
+# 1. run in a git repo: own worktree + branch, change committed there, repo untouched
+out=$(FAKE_MODE=ok $here/local-agent run --dir $repo --label edit "make a file")
+id=$(print -r -- $out | python3 -c 'import json,sys;print(json.load(sys.stdin)["id"])')
+print -r -- $out | grep -q '"status": "ok"' || fail "status not ok"
+print -r -- $out | grep -q '"files_changed": 1' || fail "files_changed"
+print -r -- $out | grep -q '"output_tokens": 42' || fail "tokens"
+[[ ! -e $repo/made.txt ]] || fail "worker wrote into the main checkout"
+git -C $repo diff --name-only HEAD...la/$id | grep -qx made.txt || fail "change not on branch"
+
+# 2. verdict + stats
+$here/local-agent verdict $id accept >/dev/null
+$here/local-agent stats | grep -E '^edit +1 +1 +1 ' >/dev/null || fail "stats row"
+$here/local-agent verdict nope accept 2>/dev/null && fail "verdict on unknown id"
+
+# 3. clean removes worktree and branch
+$here/local-agent clean $id >/dev/null
+[[ ! -d $tmp/wt/$id ]] || fail "worktree left"
+git -C $repo rev-parse -q --verify la/$id >/dev/null && fail "branch left"
+
+# 4. no-worktree runs in place; crash and timeout are reported, not raised
+plain=$tmp/plain; mkdir $plain
+FAKE_MODE=ok $here/local-agent run --dir $plain --no-worktree "x" >/dev/null
+[[ -e $plain/made.txt ]] || fail "no-worktree did not run in place"
+FAKE_MODE=crash $here/local-agent run --dir $plain "x" | grep -q '"status": "error"' || fail "crash"
+start=$SECONDS
+FAKE_MODE=sleep $here/local-agent run --dir $plain --timeout 0 "x" \
+  | grep -q '"status": "timeout"' || fail "timeout"
+(( SECONDS - start < 10 )) || fail "timeout did not kill the worker"
+print PASS
