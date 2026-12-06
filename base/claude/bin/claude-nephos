@@ -9,6 +9,8 @@ tier=qwen4-35b-a3b-nephos-uncensored
 [[ -r ~/.config/nephos/env ]] || { print -u2 "claude-nephos: no ~/.config/nephos/env"; exit 1; }
 source ~/.config/nephos/env
 [[ -n $NEPHOS_LLM && -n $NEPHOS_API_KEY ]] || { print -u2 "claude-nephos: NEPHOS_LLM or NEPHOS_API_KEY missing"; exit 1; }
+# 128K window: the engine allows 256K, but Qwen4 starts looping past ~150K, so
+# compact well before that.
 # ~/.claude-local: the same MCP-free config dir claude-local uses, so no Anthropic
 # login or MCP servers leak in. ANTHROPIC_API_KEY is blanked for the same reason.
 exec env CLAUDE_CONFIG_DIR="$HOME/.claude-local" \
@@ -19,4 +21,5 @@ exec env CLAUDE_CONFIG_DIR="$HOME/.claude-local" \
   ANTHROPIC_DEFAULT_OPUS_MODEL="$tier" ANTHROPIC_DEFAULT_SONNET_MODEL="$tier" \
   ANTHROPIC_DEFAULT_HAIKU_MODEL="$tier" \
   CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1 \
+  CLAUDE_CODE_MAX_CONTEXT_TOKENS=131072 \
   claude --dangerously-skip-permissions "$@"
