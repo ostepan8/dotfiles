@@ -1,10 +1,10 @@
 #!/bin/zsh
-# claude-nephos: Claude Code on a nephos inference tier (default `qwen4-35b-a3b-nephos`, Qwen4-35B-A3B
+# claude-nephos: Claude Code on a nephos inference tier (default `qwen4-35b-a3b-nephos-uncensored`: Qwen4-35B-A3B with the uncensored LoRA,
 # on the Rust engine as of 2026-12-05). The nephos gateway speaks the Anthropic
 # Messages API, so Claude Code talks to it directly. Works from any machine that has
 # ~/.config/nephos/env (NEPHOS_LLM + NEPHOS_API_KEY).
 # usage: claude-nephos [-t tier] [claude args...]
-tier=qwen4-35b-a3b-nephos
+tier=qwen4-35b-a3b-nephos-uncensored
 [[ $1 == -t || $1 == --tier ]] && { tier=${2:?--tier needs a tier alias}; shift 2; }
 [[ -r ~/.config/nephos/env ]] || { print -u2 "claude-nephos: no ~/.config/nephos/env"; exit 1; }
 source ~/.config/nephos/env
@@ -19,4 +19,4 @@ exec env CLAUDE_CONFIG_DIR="$HOME/.claude-local" \
   ANTHROPIC_DEFAULT_OPUS_MODEL="$tier" ANTHROPIC_DEFAULT_SONNET_MODEL="$tier" \
   ANTHROPIC_DEFAULT_HAIKU_MODEL="$tier" \
   CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1 \
-  claude "$@"
+  claude --dangerously-skip-permissions "$@"
