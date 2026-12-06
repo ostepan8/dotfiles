@@ -351,6 +351,7 @@ function cxlrl() { _cxl_resume 1 "$@"; }  # most recent, no picker
 # state file _local_model does.
 alias ccl='claude-local'
 alias ccn='claude-nephos'   # Claude Code on qwen4-35b-a3b-nephos (the one nephos tier)
+alias ccnu='claude-nephos -t qwen4-35b-a3b-nephos-uncensored'   # same model with the uncensored LoRA
 
 # Claude Code against a locally-served model, via ~/.local/bin/claude-local.
 #
