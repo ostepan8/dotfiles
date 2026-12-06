@@ -4,6 +4,7 @@ set -eu
 here=${0:A:h}
 tmp=$(mktemp -d); trap 'rm -rf $tmp' EXIT
 export LOCAL_AGENT_STATE=$tmp/state LOCAL_AGENT_WT=$tmp/wt
+export LOCAL_AGENT_SESSIONS=$tmp/sessions LOCAL_AGENT_ARCHIVE=$tmp/archive
 fail() { print -u2 "FAIL: $*"; exit 1; }
 
 # Fake worker: writes a file, prints Claude Code's print-mode JSON.
@@ -12,7 +13,10 @@ cat > $tmp/fake <<'SH'
 [[ $FAKE_MODE == sleep ]] && sleep 30
 [[ $FAKE_MODE == crash ]] && { print -u2 boom; exit 3; }
 print hi > made.txt
-print '{"result":"changed made.txt","is_error":false,"num_turns":2,"usage":{"output_tokens":42}}'
+mkdir -p $LOCAL_AGENT_SESSIONS/proj/sid1/subagents
+print '{"turn":1}' > $LOCAL_AGENT_SESSIONS/proj/sid1.jsonl
+print '{"sub":1}' > $LOCAL_AGENT_SESSIONS/proj/sid1/subagents/a.jsonl
+print '{"result":"changed made.txt","is_error":false,"num_turns":2,"session_id":"sid1","usage":{"output_tokens":42}}'
 SH
 chmod +x $tmp/fake
 export LOCAL_AGENT_CMD=$tmp/fake
@@ -28,6 +32,18 @@ print -r -- $out | grep -q '"files_changed": 1' || fail "files_changed"
 print -r -- $out | grep -q '"output_tokens": 42' || fail "tokens"
 [[ ! -e $repo/made.txt ]] || fail "worker wrote into the main checkout"
 git -C $repo diff --name-only HEAD...la/$id | grep -qx made.txt || fail "change not on branch"
+
+# 1b. trace saved, then moved to the archive in the background
+for i in {1..50}; do [[ -f $tmp/archive/traces/$id/transcript.jsonl ]] && break; sleep 0.2; done
+a=$tmp/archive/traces/$id
+[[ -f $a/transcript.jsonl && -f $a/task.md && -f $a/record.json ]] || fail "trace not archived"
+[[ -f $a/session/subagents/a.jsonl ]] || fail "subagent transcript not archived"
+grep -q made.txt $a/diff.patch || fail "diff not archived"
+for i in {1..25}; do [[ ! -d $tmp/state/traces/$id ]] && break; sleep 0.2; done
+[[ ! -d $tmp/state/traces/$id ]] || fail "local trace not removed after move"
+for i in {1..25}; do [[ -f $tmp/archive/ccn-sessions/proj/sid1.jsonl ]] && break; sleep 0.2; done
+[[ -f $tmp/archive/ccn-sessions/proj/sid1.jsonl ]] || fail "sessions not mirrored"
+[[ -f $LOCAL_AGENT_SESSIONS/proj/sid1.jsonl ]] || fail "session source removed"
 
 # 2. verdict + stats
 $here/local-agent verdict $id accept >/dev/null
@@ -48,4 +64,10 @@ start=$SECONDS
 FAKE_MODE=sleep $here/local-agent run --dir $plain --timeout 0 "x" \
   | grep -q '"status": "timeout"' || fail "timeout"
 (( SECONDS - start < 10 )) || fail "timeout did not kill the worker"
+# 5. sync with an unreachable archive fails loudly and keeps local traces
+sleep 1; $here/local-agent sync >/dev/null  # waits on the lock, so background syncs are done
+mkdir -p $tmp/state/traces/keep && print x > $tmp/state/traces/keep/task.md
+LOCAL_AGENT_ARCHIVE="nosuchhost.invalid:/x" $here/local-agent sync 2>/dev/null && fail "sync to bad host succeeded"
+[[ -f $tmp/state/traces/keep/task.md ]] || fail "trace lost on failed sync"
+$here/local-agent sync | grep -q "moved 1 trace" || fail "manual sync"
 print PASS

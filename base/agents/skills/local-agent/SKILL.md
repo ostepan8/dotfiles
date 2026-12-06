@@ -44,6 +44,20 @@ $LA clean <id>                                   # drop its worktree and branch
    sending. Use a consistent `--label`: `bugfix`, `edit`, `tests`, `summarize`, `triage`,
    `extract`, `draft`.
 
+## Traces
+
+Every run saves `task.md`, `record.json`, `transcript.jsonl` (the worker's full Claude Code
+session, plus `session/` for its subagents) and `diff.patch`. They go to
+`~/.local/state/local-agent/traces/<id>` first, then move in the background to
+`gpu3:/mnt/lacie/local-agent-traces/traces/<id>`, the 4 TB LaCie drive. Each sync also
+copies `runs.jsonl` and every local-model Claude Code session (`~/.claude-local/projects`,
+including plain `ccn` use) to `ccn-sessions/` there.
+
+- If gpu3 is down, traces stay local and the next run or `local-agent sync` moves them.
+  Failures are logged in `~/.local/state/local-agent/sync.log`.
+- Never delete traces. They are the training and evaluation data for the local model.
+- `LOCAL_AGENT_ARCHIVE` overrides the destination, and an empty value turns shipping off.
+
 ## When it fails
 
 - `status: error` with a gateway message: check the tier (`nephos llm ls`) and the
