@@ -1,6 +1,6 @@
 ---
 name: local-agent
-description: Hand a self-contained task to a worker agent running on Owen's local model (Claude Code on the nephos `fast` tier, Qwen4-35B-A3B on the Mac Studio) instead of doing it with paid Claude tokens. Use for bulk, mechanical or easy-to-check work, such as summarizing big files or logs, triaging test failures, pattern-following edits, renames, boilerplate, bulk extraction or classification, and first drafts you will review. Also use when Owen says "use the local agent", "offload this", "send it to qwen", "save tokens", or asks how well the local agent does (`local-agent stats`). Keep hard debugging, design and anything costly to get wrong on Claude.
+description: Hand a self-contained task to a worker agent running on Owen's local model (Claude Code on the nephos `qwen4-35b-a3b-nephos` tier, Qwen4-35B-A3B on the Mac Studio) instead of doing it with paid Claude tokens. Use for bulk, mechanical or easy-to-check work, such as summarizing big files or logs, triaging test failures, pattern-following edits, renames, boilerplate, bulk extraction or classification, and first drafts you will review. Also use when Owen says "use the local agent", "offload this", "send it to qwen", "save tokens", or asks how well the local agent does (`local-agent stats`). Keep hard debugging, design and anything costly to get wrong on Claude.
 ---
 
 # local-agent

@@ -350,7 +350,7 @@ function cxlrl() { _cxl_resume 1 "$@"; }  # most recent, no picker
 # claude-local takes -m to override per-run; with no flags it reads the same
 # state file _local_model does.
 alias ccl='claude-local'
-alias ccn='claude-nephos'   # Claude Code on the nephos fast tier (Qwen4 on the Rust engine)
+alias ccn='claude-nephos'   # Claude Code on qwen4-35b-a3b-nephos (the one nephos tier)
 
 # Claude Code against a locally-served model, via ~/.local/bin/claude-local.
 #
