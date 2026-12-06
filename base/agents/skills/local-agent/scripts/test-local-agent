@@ -39,6 +39,7 @@ a=$tmp/archive/traces/$id
 [[ -f $a/transcript.jsonl && -f $a/task.md && -f $a/record.json ]] || fail "trace not archived"
 [[ -f $a/session/subagents/a.jsonl ]] || fail "subagent transcript not archived"
 grep -q made.txt $a/diff.patch || fail "diff not archived"
+git -C $repo apply --check $a/diff.patch || fail "archived diff does not apply"
 for i in {1..25}; do [[ ! -d $tmp/state/traces/$id ]] && break; sleep 0.2; done
 [[ ! -d $tmp/state/traces/$id ]] || fail "local trace not removed after move"
 for i in {1..25}; do [[ -f $tmp/archive/ccn-sessions/proj/sid1.jsonl ]] && break; sleep 0.2; done
@@ -48,6 +49,8 @@ for i in {1..25}; do [[ -f $tmp/archive/ccn-sessions/proj/sid1.jsonl ]] && break
 # 2. verdict + stats
 $here/local-agent verdict $id accept >/dev/null
 $here/local-agent stats | grep -E '^edit +1 +1 +1 ' >/dev/null || fail "stats row"
+$here/local-agent stats --json | python3 -c 'import json,sys;t=json.load(sys.stdin)["edit"];assert t["runs"]==1 and t["accept"]==1' \
+  || fail "stats --json"
 $here/local-agent verdict nope accept 2>/dev/null && fail "verdict on unknown id"
 
 # 3. clean removes worktree and branch

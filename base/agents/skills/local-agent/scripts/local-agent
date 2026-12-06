@@ -3,7 +3,7 @@
 
   local-agent run [--dir D] [--no-worktree] [--timeout MIN] [--label L] [--tier T] TASK | -f FILE
   local-agent verdict ID accept|partial|reject [--note TEXT]
-  local-agent stats
+  local-agent stats [--json]
   local-agent clean ID
   local-agent sync
 
@@ -178,7 +178,7 @@ def save_trace(record: dict, task: str, root) -> Path:
         if side.is_dir():
             shutil.copytree(side, out / "session", dirs_exist_ok=True)
     if root and record.get("files_changed"):
-        (out / "diff.patch").write_text(git(root, "show", "--stat", "-p", record["branch"]))
+        (out / "diff.patch").write_text(git(root, "show", "--stat", "-p", record["branch"]) + "\n")
     return out
 
 
@@ -258,8 +258,11 @@ def summarize(records: list) -> dict:
     return table
 
 
-def cmd_stats(_a) -> int:
+def cmd_stats(a) -> int:
     table = summarize(read_records())
+    if a.json:
+        print(json.dumps(table, indent=2, sort_keys=True))
+        return 0
     if not table:
         print("no runs yet")
         return 0
@@ -300,7 +303,8 @@ def parser() -> argparse.ArgumentParser:
     v.add_argument("id")
     v.add_argument("verdict", choices=VERDICTS)
     v.add_argument("--note", default="")
-    sub.add_parser("stats")
+    s = sub.add_parser("stats")
+    s.add_argument("--json", action="store_true")
     c = sub.add_parser("clean")
     c.add_argument("id")
     sub.add_parser("sync")
