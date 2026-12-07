@@ -72,14 +72,15 @@ curl -s -o /dev/null -w '%{http_code}\n' "$NEPHOS_CONTROL_ADDR/v1/rollouts"
 
 ### Working on the fleet today
 
-`nephos nodes` has two outputs. At a terminal it prints a short view for Owen: one line
-per node with usage bars, without IDs, caps or META. When stdout is a pipe or a file, it
-prints the full tables. Agent shells are not terminals, so you get the full tables
-without a flag. If you see bars, run `nephos nodes --wide` to get the full tables.
+`nephos nodes` and `nephos ps` each have two outputs. At a terminal they print a short
+view for Owen, without node IDs, caps, META or images. When stdout is a pipe or a file,
+they print the full tables. Agent shells are not terminals, so you get the full tables
+without a flag. If you see the short view, add `--wide`. `nephos ps --json` is the
+stable format for scripts.
 
 ```bash
 nephos nodes                  # every machine: IDs, caps, META, free capacity (see note below)
-nephos ps                     # services across the fleet, grouped by node
+nephos ps                     # services across the fleet, grouped by node (see note above)
 nephos deploy ./svc           # pick a node that fits, dispatch, run (a SERVICE — runs forever)
 nephos deploy ./svc --dry-run # show the decision and why, without making it
 nephos deploy ./svc --public <host>  # deploy AND publish a public HTTPS hostname (Cloudflare)
