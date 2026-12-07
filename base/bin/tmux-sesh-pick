@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+# The M-p session picker. Runs inside a tmux popup.
+#   enter   connect to the picked session or zoxide directory (sesh)
+#   enter   with no match: make a new session named by the query
+#   ctrl-n  make a new session named by the query, even when something matches
+# A new session starts in the directory of the pane that opened the popup ($1).
+set -euo pipefail
+
+start_dir="${1:-$HOME}"
+
+out=$(sesh list -tzd -H | fzf --no-sort --ansi --reverse \
+  --prompt="sesh > " --print-query --expect=ctrl-n \
+  --header="enter: connect · ctrl-n: new session named by the query") || true
+
+query=$(sed -n 1p <<<"$out")
+key=$(sed -n 2p <<<"$out")
+pick=$(sed -n 3p <<<"$out")
+
+if [[ "$key" != "ctrl-n" && -n "$pick" ]]; then
+  exec sesh connect "$pick"
+fi
+
+# tmux forbids '.' and ':' in session names.
+name=$(tr '.:' '__' <<<"$query" | sed 's/^ *//; s/ *$//')
+[[ -z "$name" ]] && exit 0
+
+if ! tmux has-session -t "=$name" 2>/dev/null; then
+  tmux new-session -d -s "$name" -c "$start_dir"
+fi
+exec tmux switch-client -t "=$name"
