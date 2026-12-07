@@ -232,7 +232,7 @@ Gotchas:
 ## Nodes
 
 ```bash
-nephos nodes                  # every node, caps, free capacity
+nephos nodes                  # every node, caps, free capacity (full tables when piped; --wide forces them)
 nephos nodes remove <id>      # drop a stale/ghost registration (a rebuilt machine re-registers)
 ```
 
