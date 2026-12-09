@@ -1,6 +1,6 @@
 ---
 name: local-agent
-description: Hand a self-contained task to a worker agent running on Owen's local model (Claude Code on the nephos `qwen4-35b-a3b-nephos` tier, Qwen4-35B-A3B on the Mac Studio) instead of doing it with paid Claude tokens. Use for bulk, mechanical or easy-to-check work, such as summarizing big files or logs, triaging test failures, pattern-following edits, renames, boilerplate, bulk extraction or classification, and first drafts you will review. Also use when Owen says "use the local agent", "offload this", "send it to qwen", "save tokens", or asks how well the local agent does (`local-agent stats`). Keep hard debugging, design and anything costly to get wrong on Claude.
+description: Hand a self-contained task to a worker agent running on Owen's local model (Claude Code on the nephos `qwen4-35b-a3b-nephos-uncensored` tier, Qwen4-35B-A3B on the Mac Studio) instead of doing it with paid Claude tokens. Use for bulk, mechanical or easy-to-check work, such as summarizing big files or logs, triaging test failures, pattern-following edits, renames, boilerplate, bulk extraction or classification, and first drafts you will review. Also use when Owen says "use the local agent", "offload this", "send it to qwen", "save tokens", or asks how well the local agent does (`local-agent stats`). Keep hard debugging, design and anything costly to get wrong on Claude.
 ---
 
 # local-agent
@@ -32,7 +32,7 @@ $LA clean <id>                                   # drop its worktree and branch
 - Give the exact files, the goal, and how to verify it (the test command).
 - One task per run. Split big work into pieces you can check one at a time.
 - Say what not to touch.
-- Its context is 57k tokens, so point it at files rather than pasting them.
+- Its context is 131K tokens, so point it at files rather than pasting them.
 
 ## Always check the work
 

@@ -298,7 +298,7 @@ def parser() -> argparse.ArgumentParser:
     r.add_argument("--no-worktree", action="store_true")
     r.add_argument("--timeout", type=int, default=DEFAULT_TIMEOUT_MIN, help="minutes")
     r.add_argument("--label", default="general")
-    r.add_argument("--tier", default="qwen4-35b-a3b-nephos")
+    r.add_argument("--tier", default="qwen4-35b-a3b-nephos-uncensored")
     v = sub.add_parser("verdict")
     v.add_argument("id")
     v.add_argument("verdict", choices=VERDICTS)

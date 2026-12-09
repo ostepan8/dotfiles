@@ -24,6 +24,19 @@ No user prompt needed:
 3. Bug fix or new feature - Use **tdd-guide** agent
 4. Architectural decision - Use **architect** agent
 
+## Local model first (Owen, 2026-12-09)
+
+Send bulk work to the local model before you spend paid tokens on it. Use the `local-agent`
+skill. The worker is Claude Code on Qwen4-35B-A3B on the Studio, at about 200 tok/s, for free.
+
+- **Send by default:** summaries of big files or logs, test-failure triage, renames,
+  pattern-following edits, boilerplate, tests that follow an existing pattern, bulk
+  extraction or classification, and first drafts.
+- **Keep on Claude:** hard debugging, design, security, and anything costly to get wrong.
+- You plan the task and check the result. Never merge worker output you have not read and tested.
+- If several independent pieces exist, run several workers at once (limit in the skill).
+- Record a verdict for every run, so `local-agent stats` shows what is worth sending.
+
 ## Parallel Task Execution
 
 ALWAYS use parallel Task execution for independent operations:
