@@ -24,12 +24,13 @@ $LA clean <id>                                   # drop its worktree and branch
 - `run` blocks and prints one JSON object: `status` (ok, error or timeout), `result` (the
   worker's report), `branch`, `files_changed`, `diff_stat`, `duration_s`.
 - The default timeout is 20 min (`--timeout MIN`). The worker can't ask questions.
-- To run several at once, use Bash `run_in_background`. Run 8 or fewer. They share one
-  server, so each turn gets slower as you add workers (measured 2026-12-09, 20-40K contexts):
-  - 4 workers: about 30 s to first token per turn.
-  - 8 workers: about 80 s median, up to 2.5 min.
-  - 12 workers: some requests fail with `KV pool is full`. Don't run 12.
-- If speed matters more than throughput, run 4.
+- To run several at once, use Bash `run_in_background`. Run 12 or fewer. They share one
+  server, so each turn slows as you add workers (measured 2026-12-10, 20-40K contexts, each
+  worker's next turn reuses its cached prompt):
+  - 8 workers: about 20 s to first token, about 45 tok/s in total.
+  - 12 workers: about 29 s to first token, about 55 tok/s in total.
+  - A worker's first turn (nothing cached) takes 1-2 min at 8-12 workers.
+- Keep each worker's max_tokens modest. Each request reserves prompt + max_tokens of KV.
 
 ## Write the task so a smaller model can finish it
 
