@@ -171,6 +171,11 @@ Tiers are declared in **`~/.config/nephos/gateway-config.yaml` on the control-pl
 node** — one block per alias. Full reference: `docs/ENGINES.md` in the nephos repo.
 Read it before adding or changing a tier.
 
+**There is one chat tier, `qwen4-35b-a3b-nephos-uncensored`, and one embeddings tier, `embed`.** Owen
+decided this on 2026-12-10. Do not bring back `fast`, `mid` or `big`, and do not serve the
+regular model. The model server answers an unknown model id with the REGULAR model, so a
+caller that skips the gateway must send `qwen4-uncensored`.
+
 **A tier names an engine; nephos derives the rest.** How to launch each serving
 engine (mlx_lm.server, mlx-dspark, splash, ollama) is a *recipe* in
 `internal/engine/defaults.yaml` (ships with the binary), optionally overridden by an
@@ -180,12 +185,12 @@ the argv, derives the backend URL (`http://127.0.0.1:<port>`) and generates an
 
 ```yaml
 tiers:
-  - alias: big
-    engine: mlx-dspark          # legacy spelling `engineKind:` still works
-    port: 8005                  # or the engine's fixedPort, or an explicit backend:
-    venv: /Users/you/.local/share/nephos/dspark-env   # required if the engine lives in one
-    model: mlx-community/Qwen3.8-27B-4bit
-    options: { maxBatch: "4" }  # only options the recipe declares
+  - alias: qwen4-35b-a3b-nephos-uncensored
+    engine: qwen4-engine        # legacy spelling `engineKind:` still works
+    port: 8001                  # or the engine's fixedPort, or an explicit backend:
+    venv: /Users/you/.local/share/nephos/qwen4-engine   # required if the engine lives in one
+    model: /path/to/the/Qwen4-35B-A3B/snapshot
+    options: { loraId: qwen4-uncensored }  # only options the recipe declares
     # plus admission limits: maxConcurrent, maxPromptTokens, overflowAlias,
     # maxLiveTokens, maxQueueWaitSeconds, autostart, idleTimeoutSeconds
 ```
@@ -195,7 +200,7 @@ nephos llm apply --dry-run    # print each tier's rendered argv
 nephos llm apply              # write one unit per tier; starts nothing; safe to re-run
 nephos llm up|down <tier>     # start / TERM the unit (definition stays loaded)
 nephos llm ls                 # every tier and whether its backend answers
-nephos keys new <app> --models fast --models mid   # mint a scoped key (shown once)
+nephos keys new <app> --models qwen4-35b-a3b-nephos-uncensored   # mint a scoped key (shown once)
 nephos models                 # list tiers (needs a key; 401 if unauthenticated — that's the gate working)
 ```
 
@@ -204,7 +209,7 @@ After editing the gateway config: `nephos llm apply`, then
 
 **Two tier shapes coexist — check which one you're looking at:**
 - **Legacy / operator-owned:** the tier has its own `start:`/`stop:` shell (e.g.
-  `launchctl kickstart … com.nephos.llm.fast`) and a hand-written plist. `llm apply`
+  `launchctl kickstart … com.nephos.llm.<tier>`) and a hand-written plist. `llm apply`
   skips it and `up/down` run its commands. Read the live config to see which tiers
   are still in this shape; migrate one tier at a time by deleting `start:`/`stop:`/
   `backend:`, adding `engine:`/`port:`/`venv:`, then `llm apply`.

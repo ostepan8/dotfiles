@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""local-agent: hand a task to Claude Code running on the local model (nephos `qwen4-35b-a3b-nephos`).
+"""local-agent: hand a task to Claude Code running on the local model (nephos `qwen4-35b-a3b-nephos-uncensored`).
 
   local-agent run [--dir D] [--no-worktree] [--timeout MIN] [--label L] [--tier T] TASK | -f FILE
   local-agent verdict ID accept|partial|reject [--note TEXT]

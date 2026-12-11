@@ -1,14 +1,15 @@
 #!/bin/sh
 # nephos memory guard — sheds inference load BEFORE macOS swaps itself to death.
 # macOS has no OOM killer; under exhaustion it thrashes swap and freezes. This
-# evicts the big model (the largest memory user) once free memory crosses a
+# stops the local chat model (the largest memory user) once free memory crosses a
 # danger line, turning a system crash into a recoverable failed request + alert.
 UID_=$(id -u)
 LOG="$HOME/.local/share/nephos/logs/memguard.log"
 COOLDOWN="/tmp/nephos-memguard.cooldown"
 WATCH=25   # log a trail below this % free
-SHED=13    # evict big below this % free
-CRIT=8     # also drop fast + ollama below this
+SHED=13    # stop the model below this % free
+TIER=qwen4-35b-a3b-nephos-uncensored
+PORT=8001
 . "$HOME/.config/nephos/env" 2>/dev/null || true
 
 free=$(memory_pressure 2>/dev/null | grep -i "free percentage" | grep -oE '[0-9]+' | tail -1)
@@ -16,8 +17,8 @@ free=$(memory_pressure 2>/dev/null | grep -i "free percentage" | grep -oE '[0-9]
 
 stamp=$(date '+%Y-%m-%d %H:%M:%S')
 OLLAMA=/Applications/Ollama.app/Contents/Resources/ollama
-# big's engine has changed before (mlx_lm.server -> mlx-dspark); match its port.
-big_up() { pgrep -f -- "--port 8005" >/dev/null 2>&1; }
+# The engine has changed before; match its port.
+llm_up() { pgrep -f -- "--port $PORT" >/dev/null 2>&1; }
 ollama_loaded() { "$OLLAMA" ps 2>/dev/null | tail -n +2 | grep -q .; }
 
 alert() {
@@ -26,20 +27,16 @@ alert() {
     -d "$1" "${NEPHOS_NTFY_URL:-https://ntfy.sh}/$NEPHOS_NTFY_TOPIC" >/dev/null 2>&1 || true
 }
 
-if [ "$free" -lt "$SHED" ] && { big_up || ollama_loaded; }; then
+if [ "$free" -lt "$SHED" ] && { llm_up || ollama_loaded; }; then
   # cooldown: don't re-shed within 3 min
   if [ -f "$COOLDOWN" ] && [ $(( $(date +%s) - $(stat -f %m "$COOLDOWN") )) -lt 180 ]; then exit 0; fi
   touch "$COOLDOWN"
-  echo "$stamp SHED: free ${free}% < ${SHED}% — evicting big" >> "$LOG"
-  launchctl kill TERM gui/$UID_/com.nephos.llm-big 2>/dev/null
+  echo "$stamp SHED: free ${free}% < ${SHED}% — stopping $TIER and Ollama" >> "$LOG"
+  launchctl kill TERM "gui/$UID_/com.nephos.llm-$TIER" 2>>"$LOG"
   "$OLLAMA" ps 2>/dev/null | awk 'NR>1 {print $1}' | while read -r m; do
     "$OLLAMA" stop "$m" 2>/dev/null || true
   done
-  if [ "$free" -lt "$CRIT" ]; then
-    echo "$stamp CRIT: also evicting fast" >> "$LOG"
-    launchctl kill TERM gui/$UID_/com.nephos.llm-fast 2>/dev/null
-  fi
-  alert "Mac at ${free}% free — evicted big to prevent a crash. Restart with: nephos llm up big"
+  alert "Mac at ${free}% free — stopped the local model to prevent a crash. The next request starts it again."
 elif [ "$free" -lt "$WATCH" ]; then
   echo "$stamp watch: free ${free}%" >> "$LOG"
 fi

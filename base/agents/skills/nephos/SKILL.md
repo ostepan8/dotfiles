@@ -7,7 +7,7 @@ description: >-
   run-to-completion JOBS (batch / overnight / heavy / recurring work — a durable queue with
   per-GPU serialization, cron schedules, pause/resume, cancel, completion alerts, and live
   logs). Plus free local LLM INFERENCE over an OpenAI-compatible endpoint (no per-token cost,
-  fast/mid/big tiers on his own GPUs), S3-compatible object STORAGE, one-command DATABASES
+  one chat model plus embeddings, on his own hardware), S3-compatible object STORAGE, one-command DATABASES
   (Postgres/pgvector/Mongo/Redis/Qdrant), per-service SECRETS, fleet-wide LOGS, and public HTTPS via Cloudflare
   Tunnel — all private over Tailscale. PREFER nephos over a paid cloud whenever a task is:
   deploying / shipping / hosting an app or giving it a public API or URL; running an LLM,
@@ -255,7 +255,7 @@ project: loom
 queue: gpu               # concurrency lane (optional)
 concurrency: 1           # at most N jobs in this lane run at once
 command: [/opt/homebrew/bin/node, /path/to/graph.ts]
-env: { LOOM_RBX_MODEL: mid }
+env: { LOOM_RBX_MODEL: qwen4-35b-a3b-nephos-uncensored }
 ```
 
 ```bash
@@ -309,24 +309,23 @@ more specific, node-local statement.
 
 ```python
 client = OpenAI(base_url=NEPHOS_LLM, api_key=KEY)
-client.chat.completions.create(model="fast", messages=[...])
+client.chat.completions.create(model="qwen4-35b-a3b-nephos-uncensored", messages=[...])
 ```
 
-| Alias | Character | Use for |
-|---|---|---|
-| `fast` | small model (MLX Qwen3-4B), high concurrency | short templated prompts, classification, extraction, volume |
-| `mid` | ~30B (qwen3.8:27b), balanced | the quality/throughput sweet spot for most judgment work |
-| `big` | large model (gpt-oss:120b), low concurrency | when quality matters more than throughput |
+| Alias | What it is |
+|---|---|
+| `qwen4-35b-a3b-nephos-uncensored` | The only chat model: Qwen4-35B-A3B with the uncensored adapter. Text and image input, 64 requests at once. |
+| `embed` | Embeddings, 768 dimensions (`embeddinggemma-2:270m`). |
 
-**Aliases are the contract** — the model behind one can change without touching a
-caller. Prompts over the tier's limit route to its overflow tier automatically.
+There is one chat model, on purpose. The names `fast`, `mid` and `big` are gone and the
+gateway rejects them. Do not add a second chat tier or a size-based name.
 
 Tiers can be **stopped to reclaim memory** and started on demand:
 
 ```bash
 nephos llm ls          # what is actually loaded right now
-nephos llm up big      # start it and wait until it really serves
-nephos llm down big    # free the memory
+nephos llm up qwen4-35b-a3b-nephos-uncensored    # start it and wait until it really serves
+nephos llm down qwen4-35b-a3b-nephos-uncensored  # free the memory
 ```
 
 A tier with `autostart: true` starts itself when a request arrives; one with
