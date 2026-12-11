@@ -3,14 +3,47 @@
 #   enter   connect to the picked session or zoxide directory (sesh)
 #   enter   with no match: make a new session named by the query
 #   ctrl-n  make a new session named by the query, even when something matches
+#   ctrl-x  kill the highlighted session and everything in its panes; the picker
+#           stays open. Asks first if a pane is busy or a client is attached.
 # A new session starts in the directory of the pane that opened the popup ($1).
 set -euo pipefail
 
+list_targets() { sesh list -tzd -H; }
+
+# Kill one session by exact name. Idle shells go at once. Anything else needs a "y",
+# because a killed process cannot be restored.
+kill_session() {
+  local name="$1" panes busy attached answer
+  if [[ -z "$name" ]] || ! tmux has-session -t "=$name" 2>/dev/null; then
+    return 0 # a zoxide directory, not a running session
+  fi
+  panes=$(tmux list-panes -s -t "=$name" -F '#{pane_current_command}  #{pane_title}')
+  busy=$(grep -vE '^-?(zsh|bash|sh|fish)  ' <<<"$panes" || true)
+  attached=$(tmux list-clients -t "=$name" -F '#{client_tty}')
+
+  if [[ -n "$busy" || -n "$attached" ]]; then
+    clear
+    printf 'Kill session "%s"?\n\n' "$name"
+    [[ -n "$busy" ]] && printf 'Running in it:\n%s\n\n' "$(sed 's/^/  /' <<<"$busy")"
+    [[ -n "$attached" ]] && printf 'It is open in another terminal.\n\n'
+    printf 'y: kill · any other key: cancel '
+    read -rsn1 answer </dev/tty || return 0
+    [[ "$answer" == [yY] ]] || return 0
+  fi
+  tmux kill-session -t "=$name"
+}
+
+case "${1:-}" in
+  --list) list_targets; exit ;;
+  --kill) kill_session "${2:-}"; exit ;;
+esac
+
 start_dir="${1:-$HOME}"
 
-out=$(sesh list -tzd -H | fzf --no-sort --ansi --reverse \
+out=$(list_targets | fzf --no-sort --ansi --reverse \
   --prompt="sesh > " --print-query --expect=ctrl-n \
-  --header="enter: connect · ctrl-n: new session named by the query") || true
+  --bind="ctrl-x:execute('$0' --kill {})+reload('$0' --list)" \
+  --header="enter: connect · ctrl-n: new session · ctrl-x: kill session") || true
 
 query=$(sed -n 1p <<<"$out")
 key=$(sed -n 2p <<<"$out")
