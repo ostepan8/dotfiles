@@ -20,6 +20,12 @@ web_search = "disabled"
 # maintaining two copies that drift.
 project_doc_fallback_filenames = ["CLAUDE.md"]
 
+# Full access by default, so plain `codex` matches `cxd`
+# (--dangerously-bypass-approvals-and-sandbox): no sandbox, no approval prompts.
+# Without these, a bare `codex` launch blocks network and .git writes.
+sandbox_mode = "danger-full-access"
+approval_policy = "never"
+
 [features]
 apps = false
 plugins = false
