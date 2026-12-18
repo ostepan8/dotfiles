@@ -47,13 +47,14 @@ exec-on-workspace-change = ['/bin/bash', '-c',
 # ==========================
 automatically-unhide-macos-hidden-apps = false
 
-# The numbered workspaces belong to the EXTERNAL monitor. Alt+1..Alt+0 always
-# drive the big screen; the laptop is reached with Alt+\ (focus-home.sh) and
-# owns 11/12.
+# The numbered workspaces belong to the EXTERNAL monitors. With two externals
+# the left and right screens are the main ones: Alt+1..5 drive the left screen,
+# Alt+6..0 drive the right screen. The laptop is reached with Alt+\
+# (focus-home.sh) and owns 11/12.
 # This block is REWRITTEN on every set-main-display.sh run (auto from the
 # display-watcher LaunchAgent, or via ctrl-alt-[/]/\) so the regex always
 # matches whatever externals are currently attached:
-#   2+ externals — 1-8 → leftmost external, 9/10 → rightmost external,
+#   2+ externals — 1-5 → leftmost external, 6-10 → rightmost external,
 #                  11/12 → laptop
 #   1 external  — 1-10 → the one external, 11/12 → laptop
 #   0 externals — block left empty so every workspace lands on the laptop
@@ -183,8 +184,8 @@ alt-shift-0 = 'move-node-to-workspace 10'
 alt-tab = 'workspace-back-and-forth'
 
 # --- Monitor navigation ---
-#   Alt+[        → focus LEFT external
-#   Alt+]        → focus RIGHT external
+#   Alt+[        → focus LEFT external (whatever workspace it shows now)
+#   Alt+]        → focus RIGHT external (whatever workspace it shows now)
 #   Alt+\        → home (laptop — always goes to laptop's currently-visible workspace)
 #   Alt+Shift+[  → send focused window to LEFT external + follow
 #   Alt+Shift+]  → send focused window to RIGHT external + follow
@@ -192,7 +193,7 @@ alt-tab = 'workspace-back-and-forth'
 # Bracket trio: [ ] \ are physically adjacent on US keyboards, so the three
 # focus targets sit under the same finger row. All four bracket bindings go
 # through focus-external.sh / move-external.sh so they degrade gracefully
-# with 1 external (both → the only external workspace) and 0 externals
+# with 1 external (both → the only external) and 0 externals
 # (both → focus-home / move-home). Symmetric with the cmd-alt-[/]/\
 # bindings below that swap the macOS main display.
 alt-leftSquareBracket        = 'exec-and-forget ~/.config/aerospace/focus-external.sh left'

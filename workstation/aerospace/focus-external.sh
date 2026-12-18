@@ -1,44 +1,23 @@
 #!/usr/bin/env bash
-# Focus an external monitor's workspace, degrading gracefully when fewer than
-# two externals are connected.
+# Focus whatever workspace the LEFT or RIGHT external monitor shows now.
 #
 # Usage: focus-external.sh <left|right>
 #
-# Behavior matrix:
-#   2+ externals — left  → workspace 10 (pinned to leftmost external)
-#                  right → workspace 9  (pinned to rightmost external)
-#   1 external   — both args → workspace 9 (single external workspace)
+#   2+ externals — left → leftmost external, right → rightmost external
+#   1 external   — both args → the one external
 #   0 externals  — fall back to focus-home.sh (laptop)
 #
-# Pairs with move-external.sh (move + follow) and the dynamic workspace pins
-# set up by set-main-display.sh.
+# Pairs with move-external.sh. external-target.sh picks the workspace.
 
 set -euo pipefail
 
 AERO=/opt/homebrew/bin/aerospace
 DIR="${1:-left}"
+HERE="$(cd "$(dirname "$0")" && pwd)"
 
-# Count non-built-in monitors.
-EXTERNAL_COUNT=$(
-    "$AERO" list-monitors 2>/dev/null \
-        | awk -F'|' '{print $2}' \
-        | grep -vi -c "built-in\|built in" || true
-)
+if ! ws="$("$HERE/external-target.sh" "$DIR")"; then
+    exec "$HERE/focus-home.sh"
+fi
 
-case "$EXTERNAL_COUNT" in
-    0)
-        exec "$(dirname "$0")/focus-home.sh"
-        ;;
-    1)
-        "$AERO" workspace 9
-        "$AERO" move-mouse monitor-lazy-center
-        ;;
-    *)
-        case "$DIR" in
-            left)  "$AERO" workspace 10 ;;
-            right) "$AERO" workspace 9  ;;
-            *)     echo "usage: $0 <left|right>" >&2; exit 1 ;;
-        esac
-        "$AERO" move-mouse monitor-lazy-center
-        ;;
-esac
+"$AERO" workspace "$ws"
+"$AERO" move-mouse monitor-lazy-center

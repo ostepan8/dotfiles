@@ -253,9 +253,11 @@ if len(aero_externals) >= 2:
     left_pin = aero_escape(aero_externals[0])
     right_pin = aero_escape(aero_externals[-1])
     new_block_body = "".join(
-        f"{n:<2} = '^{left_pin}$'\n" for n in range(1, 9)
+        f"{n:<2} = '^{left_pin}$'\n" for n in range(1, 6)
     )
-    new_block_body += f"9  = '^{right_pin}$'\n10 = '^{right_pin}$'\n"
+    new_block_body += "".join(
+        f"{n:<2} = '^{right_pin}$'\n" for n in range(6, 11)
+    )
 elif len(aero_externals) == 1:
     pin = aero_escape(aero_externals[0])
     new_block_body = "".join(
