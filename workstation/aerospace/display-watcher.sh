@@ -81,7 +81,11 @@ block_matches_monitors() {
     grep -qE '^10[[:space:]]*=' "$TOML" || return 1
     # ...and to a monitor name that is actually connected right now.
     local name9
-    name9="$(awk -F"'" '/^9[[:space:]]*=/{gsub(/^\^|\$$/,"",$2); print $2; exit}' "$TOML")"
+    # Strip the ^...$ anchors AND regex escapes. Two identical monitors get
+    # names like "HP 327se (1)", pinned as '^HP 327se \(1\)$'. Without the
+    # unescape, the check never matches, so the watcher reloads aerospace
+    # every 8s forever and the windows re-tile (visible as flicker).
+    name9="$(awk -F"'" '/^9[[:space:]]*=/{gsub(/^\^|\$$/,"",$2); gsub(/\\/,"",$2); print $2; exit}' "$TOML")"
     [ -n "$name9" ] || return 1
     present_externals | grep -qxF "$name9"
 }
